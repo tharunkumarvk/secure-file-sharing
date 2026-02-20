@@ -1,0 +1,34 @@
+# Render deployment configuration
+# Documentation: https://render.com/docs/yaml-spec
+
+services:
+  - type: web
+    name: secure-file-sharing
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        value: us-east-1
+      - key: S3_BUCKET_NAME
+        sync: false
+      - key: DYNAMODB_TABLE_NAME
+        value: shared_content
+      - key: MAX_FILE_SIZE_MB
+        value: 100
+      - key: DEFAULT_EXPIRY_HOURS
+        value: 24
+      - key: DEFAULT_MAX_DOWNLOADS
+        value: 5
+      - key: ACCESS_CODE_LENGTH
+        value: 12
+      - key: MASTER_ENCRYPTION_KEY
+        sync: false
