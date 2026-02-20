@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure File Sharing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .access-code {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .info {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #28a745;
+        }
+        
+        .download-content {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            word-wrap: break-word;
+        }
+        
+        .settings {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .settings input {
+            width: 250px;
+            padding: 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings">
+        <label for="apiUrl">API URL:</label>
+        <input type="text" id="apiUrl" value="https://secure-file-sharing-q516.onrender.com" placeholder="https://your-api.com">
+    </div>
+    
+    <div class="container">
+        <h1>🔒 Secure File Sharing</h1>
+        <p class="subtitle">End-to-end encrypted file and text sharing</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('upload')">Upload</button>
+            <button class="tab" onclick="switchTab('download')">Download</button>
+        </div>
+        
+        <!-- Upload Tab -->
+        <div id="upload" class="tab-content active">
+            <div class="form-group">
+                <label>Upload Type:</label>
+                <select id="uploadType" onchange="toggleUploadType()" style="width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px;">
+                    <option value="text">Text</option>
+                    <option value="file">File</option>
+                </select>
+            </div>
+            
+            <div id="textUpload" class="form-group">
+                <label for="textContent">Text Content:</label>
+                <textarea id="textContent" placeholder="Enter your secret message..."></textarea>
+            </div>
+            
+            <div id="fileUpload" class="form-group" style="display: none;">
+                <label for="fileInput">Select File:</label>
+                <input type="file" id="fileInput">
+            </div>
+            
+            <div class="options">
+                <div class="form-group">
+                    <label for="maxDownloads">Max Downloads:</label>
+                    <input type="number" id="maxDownloads" value="5" min="1" max="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="expiryHours">Expires In (hours):</label>
+                    <input type="number" id="expiryHours" value="24" min="1" max="168">
+                </div>
+            </div>
+            
+            <button onclick="uploadContent()">🚀 Upload & Encrypt</button>
+            
+            <div id="uploadResult" class="result"></div>
+        </div>
+        
+        <!-- Download Tab -->
+        <div id="download" class="tab-content">
+            <div class="form-group">
+                <label for="accessCode">Access Code:</label>
+                <input type="text" id="accessCode" placeholder="Enter access code...">
+            </div>
+            
+            <button onclick="downloadContent()">📥 Download & Decrypt</button>
+            
+            <div id="downloadResult" class="result"></div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Clear results
+            document.getElementById('uploadResult').style.display = 'none';
+            document.getElementById('downloadResult').style.display = 'none';
+        }
+        
+        function toggleUploadType() {
+            const type = document.getElementById('uploadType').value;
+            const textUpload = document.getElementById('textUpload');
+            const fileUpload = document.getElementById('fileUpload');
+            
+            if (type === 'text') {
+                textUpload.style.display = 'block';
+                fileUpload.style.display = 'none';
+            } else {
+                textUpload.style.display = 'none';
+                fileUpload.style.display = 'block';
+            }
+        }
+        
+        async function uploadContent() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const type = document.getElementById('uploadType').value;
+            const maxDownloads = document.getElementById('maxDownloads').value;
+            const expiryHours = document.getElementById('expiryHours').value;
+            const resultDiv = document.getElementById('uploadResult');
+            
+            const formData = new FormData();
+            formData.append('max_downloads', maxDownloads);
+            formData.append('expiry_hours', expiryHours);
+            
+            if (type === 'text') {
+                const text = document.getElementById('textContent').value;
+                if (!text.trim()) {
+                    alert('Please enter some text');
+                    return;
+                }
+                formData.append('text', text);
+            } else {
+                const fileInput = document.getElementById('fileInput');
+                if (!fileInput.files.length) {
+                    alert('Please select a file');
+                    return;
+                }
+                formData.append('file', fileInput.files[0]);
+            }
+            
+            try {
+                resultDiv.innerHTML = 'Encrypting and uploading...';
+                resultDiv.className = 'result';
+                resultDiv.style.display = 'block';
+                
+                const response = await fetch(`${apiUrl}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <div>✅ Upload Successful!</div>
+                        <div class="access-code">${data.access_code}</div>
+                        <div class="info">
+                            📅 Expires: ${new Date(data.expires_at).toLocaleString()}<br>
+                            📊 Type: ${data.content_type}
+                            ${data.file_name ? `<br>📁 File: ${data.file_name}` : ''}
+                            ${data.file_size ? `<br>💾 Size: ${(data.file_size / 1024).toFixed(2)} KB` : ''}
+                        </div>
+                        <button class="copy-btn" onclick="copyCode('${data.access_code}')">📋 Copy Code</button>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ Error: ${data.detail || 'Upload failed'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ Error: ${error.message}`;
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        async function downloadContent() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const accessCode = document.getElementById('accessCode').value.trim();
+            const resultDiv = document.getElementById('downloadResult');
+            
+            if (!accessCode) {
+                alert('Please enter an access code');
+                return;
+            }
+            
+            try {
+                resultDiv.innerHTML = 'Downloading and decrypting...';
+                resultDiv.className = 'result';
+                resultDiv.style.display = 'block';
+                
+                const response = await fetch(`${apiUrl}/download/${accessCode}`);
+                
+                if (response.ok) {
+                    const contentType = response.headers.get('Content-Type');
+                    
+                    if (contentType && contentType.includes('application/json')) {
+                        // Text content
+                        const data = await response.json();
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `
+                            <div>✅ Download Successful!</div>
+                            <div class="download-content">
+                                <strong>Content:</strong><br>
+                                ${data.text}
+                            </div>
+                            <div class="info">
+                                📊 Remaining Downloads: ${data.remaining_downloads}<br>
+                                📅 Expires: ${new Date(data.expires_at).toLocaleString()}
+                            </div>
+                        `;
+                    } else {
+                        // File content
+                        const blob = await response.blob();
+                        const fileName = response.headers.get('Content-Disposition')
+                            ?.split('filename=')[1]
+                            ?.replace(/"/g, '') || 'download';
+                        
+                        // Trigger download
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = fileName;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        const remainingDownloads = response.headers.get('X-Remaining-Downloads');
+                        const expiresAt = response.headers.get('X-Expires-At');
+                        
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = `
+                            <div>✅ File Downloaded!</div>
+                            <div class="info">
+                                📁 File: ${fileName}<br>
+                                💾 Size: ${(blob.size / 1024).toFixed(2)} KB<br>
+                                📊 Remaining Downloads: ${remainingDownloads}<br>
+                                📅 Expires: ${new Date(expiresAt).toLocaleString()}
+                            </div>
+                        `;
+                    }
+                } else {
+                    const data = await response.json();
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `❌ Error: ${data.detail || 'Download failed'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ Error: ${error.message}`;
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Access code copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>
